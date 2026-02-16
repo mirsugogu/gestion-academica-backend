@@ -9,3 +9,6 @@ __pycache__/
 # Configuración de IDEs (opcional)
 .vscode/
 .idea/
+
+.env
+/app/database.db

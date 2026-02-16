@@ -1,11 +1,15 @@
 from fastapi import FastAPI
+from app.database.connection_factory import ConnectionFactory
+
+
 
 app = FastAPI()
 
 
 @app.get("/")
 def read_root():
-    return {"Hello": "World"}
+   factory= ConnectionFactory()
+   connection = factory.get_connection()
 
 
 @app.get("/items/{item_id}")
