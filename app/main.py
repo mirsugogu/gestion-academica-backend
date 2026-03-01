@@ -1,17 +1,27 @@
 from fastapi import FastAPI
 from app.database.connection_factory import ConnectionFactory
-
+from app.controllers.AsignaturaController import AsignaturaController
 
 
 app = FastAPI()
 
+@app.get("/asignaturas")
+def get_asignaturas():
+    #devuelve todas las asignaturas
+    controller= AsignaturaController()
+    return controller.get_asignaturas()
 
-@app.get("/")
-def read_root():
-   factory= ConnectionFactory()
-   connection = factory.get_connection()
+@app.post("/asignaturas")
+def post_asignaturas():
+    #guardar asignatura
+    pass
 
+@app.put("/asignaturas/{id}")
+def put_asignaturas(id: int):
+    #modificar asignatura
+    pass
 
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
+@app.delete("/asignaturas/{id}")
+def delete_asignaturas(id: int):
+    #eliminar asignatura
+    pass
