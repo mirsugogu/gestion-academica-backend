@@ -53,7 +53,8 @@ La API quedará disponible en `http://localhost:9004`.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 # Crea/edita el .env
-uvicorn app.main:app --reload --port 9004
+uvicorn app.main:app --reload --port 9004ç
+# La estructura de datos para MySQL esta en .docker/init.sql
 ```
 
 ---
