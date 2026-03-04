@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Académica</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       Variables y tema
+    ============================================================ */
+    :root {
+      --accent:       #1a56db;
+      --accent-light: #dbeafe;
+      --accent-dark:  #1e40af;
+      --danger:       #dc2626;
+      --danger-light: #fee2e2;
+      --success:      #16a34a;
+      --success-light:#dcfce7;
+      --warn:         #d97706;
+      --warn-light:   #fef3c7;
+      --surface:      #ffffff;
+      --surface-2:    #f8fafc;
+      --border:       #e2e8f0;
+      --text:         #0f172a;
+      --text-muted:   #64748b;
+      --radius:       10px;
+      --shadow:       0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg:    0 8px 32px rgba(0,0,0,.12);
+      --font-display: 'DM Serif Display', serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'DM Mono', monospace;
+    }
+
+    /* ============================================================
+       Reset y base
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--surface-2);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* ============================================================
+       Cabecera
+    ============================================================ */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .app-header .logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: -.02em;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .app-header .logo span { color: var(--text); }
+    .api-badge {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .25rem .6rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .api-badge:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ============================================================
+       Navegación por tabs
+    ============================================================ */
+    .tabs-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 0 2rem;
+      gap: .25rem;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: .85rem 1.2rem;
+      font-family: var(--font-body);
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ============================================================
+       Layout principal
+    ============================================================ */
+    .main-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ============================================================
+       Cabecera de sección
+    ============================================================ */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* ============================================================
+       Tarjetas
+    ============================================================ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+    .card-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .card-body { padding: 1.25rem; }
+
+    /* ============================================================
+       Grid layout para listas
+    ============================================================ */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: box-shadow .15s, border-color .15s;
+    }
+    .item-card:hover { box-shadow: var(--shadow-lg); border-color: #c7d2fe; }
+    .item-card .card-header { background: var(--surface-2); }
+    .item-card .card-body { padding: 1rem 1.25rem; }
+
+    /* ============================================================
+       Formulario inline para crear/editar
+    ============================================================ */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      transition: max-height .3s ease;
+    }
+    .form-panel .card-header { cursor: pointer; user-select: none; }
+    .form-panel .card-header:hover { background: var(--accent-light); }
+    .form-toggle-icon { transition: transform .25s; font-size: 1.1rem; }
+    .form-panel.collapsed .form-toggle-icon { transform: rotate(-90deg); }
+    .form-panel.collapsed .card-body { display: none; }
+
+    /* ============================================================
+       Evaluaciones dentro de form
+    ============================================================ */
+    .eval-list { margin: .75rem 0 0; display: flex; flex-direction: column; gap: .5rem; }
+    .eval-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 36px;
+      gap: .5rem;
+      align-items: center;
+    }
+    .eval-row input { margin: 0; }
+    .pct-sum {
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      margin-top: .5rem;
+      padding: .4rem .75rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .pct-sum.ok   { background: var(--success-light); color: var(--success); }
+    .pct-sum.warn { background: var(--warn-light);    color: var(--warn); }
+    .pct-sum.bad  { background: var(--danger-light);  color: var(--danger); }
+
+    /* ============================================================
+       Botones
+    ============================================================ */
+    button, [type="button"], [type="submit"] { font-family: var(--font-body); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .45rem .9rem;
+      border-radius: 8px;
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background .15s, border-color .15s, opacity .15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary  { background: var(--accent);  color: #fff; }
+    .btn-primary:hover  { background: var(--accent-dark); }
+    .btn-danger   { background: var(--danger-light); color: var(--danger); border-color: #fca5a5; }
+    .btn-danger:hover   { background: #fca5a5; }
+    .btn-ghost    { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover    { background: var(--border); }
+    .btn-sm { padding: .3rem .65rem; font-size: .8rem; border-radius: 6px; }
+    .btn-icon { padding: .3rem .4rem; }
+
+    /* ============================================================
+       Tags / badges de evaluaciones
+    ============================================================ */
+    .eval-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+    .eval-tag {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      border-radius: 4px;
+      padding: .15rem .5rem;
+    }
+    .matric-tag {
+      font-size: .72rem;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .15rem .5rem;
+    }
+
+    /* ============================================================
+       Tabla de notas
+    ============================================================ */
+    .notas-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    table.notas-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+    }
+    .notas-table th {
+      background: var(--surface-2);
+      font-size: .8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--text-muted);
+      padding: .75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .notas-table td {
+      padding: .65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: .9rem;
+    }
+    .notas-table tr:last-child td { border-bottom: none; }
+    .notas-table tr:hover td { background: var(--surface-2); }
+    .nota-input {
+      width: 70px;
+      padding: .3rem .5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: .85rem;
+      text-align: center;
+      background: var(--surface);
+      transition: border-color .15s;
+    }
+    .nota-input:focus { outline: none; border-color: var(--accent); }
+    .nota-input.editing { border-color: var(--accent); background: var(--accent-light); }
+    .nota-final {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: .95rem;
+    }
+    .nota-final.aprobado { color: var(--success); }
+    .nota-final.suspenso { color: var(--danger); }
+    .nota-final.sin-nota { color: var(--text-muted); }
+
+    /* ============================================================
+       Modal
+    ============================================================ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,.4);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(16px);
+      transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.1rem; }
+    .modal-body { padding: 1.5rem; }
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: .5rem;
+    }
+
+    /* ============================================================
+       Toast / notificaciones
+    ============================================================ */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .toast {
+      padding: .75rem 1.1rem;
+      border-radius: 10px;
+      font-size: .875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn .2s ease;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .toast.success { background: var(--success-light); color: var(--success); border: 1px solid #86efac; }
+    .toast.error   { background: var(--danger-light);  color: var(--danger);  border: 1px solid #fca5a5; }
+    .toast.info    { background: var(--accent-light);  color: var(--accent);  border: 1px solid #93c5fd; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ============================================================
+       Estado vacío
+    ============================================================ */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: .75rem; }
+    .empty-state p { margin: 0; }
+
+    /* ============================================================
+       Loading
+    ============================================================ */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============================================================
+       Modal URL de API
+    ============================================================ */
+    #api-modal input {
+      font-family: var(--font-mono);
+      font-size: .9rem;
+    }
+
+    /* ============================================================
+       Responsive
+    ============================================================ */
+    @media (max-width: 640px) {
+      .items-grid { grid-template-columns: 1fr; }
+      .eval-row { grid-template-columns: 1fr 90px 32px; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* pico overrides */
+    input, select, textarea { font-family: var(--font-body); }
+    label { font-weight: 500; font-size: .875rem; margin-bottom: .3rem; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     CABECERA
+============================================================ -->
+<header class="app-header">
+  <div class="logo">
+    🎓 <span>Gestión <strong>Académica</strong></span>
+  </div>
+  <button class="api-badge" id="btn-api-settings" title="Configurar URL de la API">
+    ⚙ API: <span id="api-url-display">cargando…</span>
+  </button>
+</header>
+
+<!-- ============================================================
+     TABS
+============================================================ -->
+<nav class="tabs-nav" role="tablist">
+  <button class="tab-btn active" data-tab="asignaturas" role="tab">📚 Asignaturas</button>
+  <button class="tab-btn"        data-tab="alumnos"     role="tab">👤 Alumnos</button>
+  <button class="tab-btn"        data-tab="notas"       role="tab">📝 Notas</button>
+</nav>
+
+<!-- ============================================================
+     CONTENIDO PRINCIPAL
+============================================================ -->
+<main class="main-content">
+
+  <!-- ============================
+       TAB: ASIGNATURAS
+  ============================ -->
+  <section id="tab-asignaturas" class="tab-panel active">
+    <div class="section-header">
+      <h1 class="section-title">Asignaturas</h1>
+      <button class="btn btn-primary" id="btn-show-asig-form">+ Nueva asignatura</button>
+    </div>
+
+    <!-- Formulario crear/editar asignatura -->
+    <div class="form-panel collapsed" id="asig-form-panel">
+      <div class="card-header" id="asig-form-toggle">
+        <h3 id="asig-form-title">Nueva asignatura</h3>
+        <span class="form-toggle-icon">▼</span>
+      </div>
+      <div class="card-body">
+        <form id="form-asignatura" novalidate>
+          <input type="hidden" id="asig-id" value="" />
+          <label for="asig-nombre">Nombre de la asignatura</label>
+          <input type="text" id="asig-nombre" placeholder="Ej: Matemáticas I" required />
+
+          <label>Evaluaciones <small style="color:var(--text-muted);font-weight:400">(deben sumar exactamente 100%)</small></label>
+          <div class="eval-list" id="eval-list"></div>
+          <div style="margin-top:.5rem">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-add-eval">+ Añadir evaluación</button>
+          </div>
+          <div class="pct-sum warn" id="pct-sum-display">Suma: 0% (necesitas 100%)</div>
+
+          <div style="display:flex;gap:.5rem;margin-top:1.25rem">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-asig">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lista de asignaturas -->
+    <div id="asig-list-container">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ============================
+       TAB: ALUMNOS
+  ============================ -->
+  <section id="tab-alumnos" class="tab-panel">
+    <div class="section-header">
+      <h1 class="section-title">Alumnos</h1>
+      <button class="btn btn-primary" id="btn-show-alumno-form">+ Nuevo alumno</button>
+    </div>
+
+    <!-- Formulario crear/editar alumno -->
+    <div class="form-panel collapsed" id="alumno-form-panel">
+      <div class="card-header" id="alumno-form-toggle">
+        <h3 id="alumno-form-title">Nuevo alumno</h3>
+        <span class="form-toggle-icon">▼</span>
+      </div>
+      <div class="card-body">
+        <form id="form-alumno" novalidate>
+          <input type="hidden" id="alumno-id" value="" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+            <div>
+              <label for="alumno-nombre">Nombre</label>
+              <input type="text" id="alumno-nombre" placeholder="Ej: Ana" required />
+            </div>
+            <div>
+              <label for="alumno-apellidos">Apellidos</label>
+              <input type="text" id="alumno-apellidos" placeholder="Ej: García López" required />
+            </div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:1.25rem">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="button" class="btn btn-ghost" id="btn-cancel-alumno">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lista de alumnos -->
+    <div id="alumno-list-container">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ============================
+       TAB: NOTAS
+  ============================ -->
+  <section id="tab-notas" class="tab-panel">
+    <div class="section-header">
+      <h1 class="section-title">Notas</h1>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-body">
+        <label for="notas-asig-select">Seleccionar asignatura</label>
+        <select id="notas-asig-select">
+          <option value="">— Elige una asignatura —</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="notas-container">
+      <div class="empty-state">
+        <div class="icon">📝</div>
+        <p>Selecciona una asignatura para ver las notas.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     MODAL: Matrícula
+============================================================ -->
+<div class="modal-overlay" id="modal-matricula">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Gestionar matrículas</h3>
+      <button class="btn btn-ghost btn-icon" id="btn-close-matricula">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;color:var(--text-muted);font-size:.875rem">
+        Alumno: <strong id="mat-alumno-nombre"></strong>
+      </p>
+      <label for="mat-asig-select">Matricular en asignatura</label>
+      <div style="display:flex;gap:.5rem">
+        <select id="mat-asig-select" style="flex:1"></select>
+        <button class="btn btn-primary" id="btn-matricular">Matricular</button>
+      </div>
+      <div style="margin-top:1.25rem">
+        <label>Asignaturas matriculadas</label>
+        <div id="mat-current-list" style="margin-top:.5rem"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="btn-close-matricula-2">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: Config URL API
+============================================================ -->
+<div class="modal-overlay" id="api-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>⚙ Configuración de la API</h3>
+      <button class="btn btn-ghost btn-icon" id="btn-close-api-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label for="api-url-input">URL base de la API</label>
+      <input type="url" id="api-url-input" placeholder="http://localhost:9004/api" />
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:.5rem">
+        Ejemplo: <code>http://localhost:9004/api</code>
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="btn-cancel-api">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-api">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOAST CONTAINER
+============================================================ -->
+<div id="toast-container"></div>
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script>
+"use strict";
+
+/* ============================================================
+   Configuración de la URL de la API
+   ============================================================ */
+const API_URL_KEY = "ga_api_url";
+const DEFAULT_API_URL = "http://localhost:9004/api";
+
+function getApiUrl() {
+  return localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL;
+}
+function setApiUrl(url) {
+  localStorage.setItem(API_URL_KEY, url.replace(/\/$/, ""));
+  updateApiDisplay();
+}
+function updateApiDisplay() {
+  const url = getApiUrl();
+  document.getElementById("api-url-display").textContent = url.replace(/^https?:\/\//, "");
+  document.getElementById("api-url-input").value = url;
+}
+updateApiDisplay();
+
+/* ============================================================
+   Helpers HTTP
+   ============================================================ */
+async function http(method, path, body) {
+  const opts = {
+    method,
+    headers: { "Content-Type": "application/json" }
+  };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(getApiUrl() + path, opts);
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) {
+    const msg = data.detail || JSON.stringify(data);
+    throw new Error(msg);
+  }
+  return data;
+}
+const GET    = (path)       => http("GET",    path);
+const POST   = (path, body) => http("POST",   path, body);
+const PUT    = (path, body) => http("PUT",    path, body);
+const DELETE = (path)       => http("DELETE", path);
+
+/* ============================================================
+   Toast
+   ============================================================ */
+function toast(msg, type = "info") {
+  const icon = type === "success" ? "✓" : type === "error" ? "✕" : "ℹ";
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icon}</span> ${msg}`;
+  document.getElementById("toast-container").appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "notas") cargarSelectAsignaturas();
+    if (btn.dataset.tab === "alumnos") cargarAlumnos();
+  });
+});
+
+/* ============================================================
+   Modal API
+   ============================================================ */
+function openApiModal() {
+  document.getElementById("api-modal").classList.add("open");
+}
+function closeApiModal() {
+  document.getElementById("api-modal").classList.remove("open");
+}
+document.getElementById("btn-api-settings").addEventListener("click", openApiModal);
+document.getElementById("btn-close-api-modal").addEventListener("click", closeApiModal);
+document.getElementById("btn-cancel-api").addEventListener("click", closeApiModal);
+document.getElementById("btn-save-api").addEventListener("click", () => {
+  const url = document.getElementById("api-url-input").value.trim();
+  if (!url) { toast("Introduce una URL válida.", "error"); return; }
+  setApiUrl(url);
+  closeApiModal();
+  toast("URL de la API actualizada.", "success");
+  cargarAsignaturas();
+  cargarAlumnos();
+});
+
+/* ============================================================
+   Formulario toggle
+   ============================================================ */
+function setFormCollapsed(panel, collapsed) {
+  panel.classList.toggle("collapsed", collapsed);
+}
+
+/* ============================================================
+   ================================================================
+   SECCIÓN ASIGNATURAS
+   ================================================================
+   ============================================================ */
+
+let asignaturas = [];
+
+async function cargarAsignaturas() {
+  document.getElementById("asig-list-container").innerHTML =
+    `<div class="empty-state"><div class="spinner"></div></div>`;
+  try {
+    asignaturas = await GET("/asignaturas");
+    renderAsignaturas();
+  } catch (e) {
+    document.getElementById("asig-list-container").innerHTML =
+      `<div class="empty-state"><div class="icon">⚠️</div><p>${e.message}</p></div>`;
+  }
+}
+
+function renderAsignaturas() {
+  const container = document.getElementById("asig-list-container");
+  if (!asignaturas.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="icon">📚</div>
+      <p>No hay asignaturas todavía. Crea la primera.</p></div>`;
+    return;
+  }
+  container.innerHTML = `<div class="items-grid">${asignaturas.map(asigCard).join("")}</div>`;
+}
+
+function asigCard(a) {
+  const evalTags = a.evaluaciones.map(e =>
+    `<span class="eval-tag">${e.nombre} <strong>${e.porcentaje}%</strong></span>`
+  ).join("");
+  return `<div class="item-card" data-id="${a.id}">
+    <div class="card-header">
+      <h3 style="font-family:var(--font-display)">${a.nombre}</h3>
+      <div style="display:flex;gap:.3rem">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="editarAsignatura(${a.id})" title="Editar">✎</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="eliminarAsignatura(${a.id})" title="Eliminar">🗑</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.4rem">
+        ${a.evaluaciones.length} evaluaci${a.evaluaciones.length !== 1 ? "ones" : "ón"}
+      </div>
+      <div class="eval-tags">${evalTags || '<span style="color:var(--text-muted);font-size:.8rem">Sin evaluaciones</span>'}</div>
+    </div>
+  </div>`;
+}
+
+/* --- Formulario asignatura --- */
+let evalCount = 0;
+
+function addEvalRow(nombre = "", porcentaje = "") {
+  evalCount++;
+  const id = `eval-${evalCount}`;
+  const row = document.createElement("div");
+  row.className = "eval-row";
+  row.dataset.evalId = id;
+  row.innerHTML = `
+    <input type="text" placeholder="Nombre (ej: Examen)" value="${nombre}" class="eval-nombre" required />
+    <input type="number" placeholder="%" min="0" max="100" step="0.01" value="${porcentaje}"
+           class="eval-pct" oninput="actualizarSuma()" />
+    <button type="button" class="btn btn-danger btn-sm btn-icon" onclick="removeEvalRow('${id}')">✕</button>
+  `;
+  document.getElementById("eval-list").appendChild(row);
+  actualizarSuma();
+}
+
+function removeEvalRow(id) {
+  const row = document.querySelector(`[data-eval-id="${id}"]`);
+  if (row) row.remove();
+  actualizarSuma();
+}
+
+function actualizarSuma() {
+  const inputs = document.querySelectorAll(".eval-pct");
+  const suma = Array.from(inputs).reduce((acc, i) => acc + (parseFloat(i.value) || 0), 0);
+  const el = document.getElementById("pct-sum-display");
+  const diff = Math.abs(suma - 100);
+  if (diff < 0.01) {
+    el.className = "pct-sum ok";
+    el.textContent = `✓ Suma: ${suma.toFixed(2)}%`;
+  } else if (suma < 100) {
+    el.className = "pct-sum warn";
+    el.textContent = `Suma: ${suma.toFixed(2)}% (faltan ${(100 - suma).toFixed(2)}%)`;
+  } else {
+    el.className = "pct-sum bad";
+    el.textContent = `Suma: ${suma.toFixed(2)}% (sobran ${(suma - 100).toFixed(2)}%)`;
+  }
+}
+
+function resetAsigForm() {
+  document.getElementById("asig-id").value = "";
+  document.getElementById("asig-nombre").value = "";
+  document.getElementById("eval-list").innerHTML = "";
+  evalCount = 0;
+  addEvalRow();
+  actualizarSuma();
+  document.getElementById("asig-form-title").textContent = "Nueva asignatura";
+}
+
+document.getElementById("btn-show-asig-form").addEventListener("click", () => {
+  resetAsigForm();
+  setFormCollapsed(document.getElementById("asig-form-panel"), false);
+  document.getElementById("asig-nombre").focus();
+});
+
+document.getElementById("btn-cancel-asig").addEventListener("click", () => {
+  setFormCollapsed(document.getElementById("asig-form-panel"), true);
+});
+
+document.getElementById("btn-add-eval").addEventListener("click", () => addEvalRow());
+
+document.getElementById("form-asignatura").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id   = document.getElementById("asig-id").value;
+  const nombre = document.getElementById("asig-nombre").value.trim();
+  if (!nombre) { toast("El nombre es obligatorio.", "error"); return; }
+
+  const evalRows = document.querySelectorAll(".eval-row");
+  const evaluaciones = [];
+  for (const row of evalRows) {
+    const n = row.querySelector(".eval-nombre").value.trim();
+    const p = parseFloat(row.querySelector(".eval-pct").value);
+    if (!n || isNaN(p)) { toast("Completa todos los campos de evaluación.", "error"); return; }
+    evaluaciones.push({ nombre: n, porcentaje: p });
+  }
+
+  const suma = evaluaciones.reduce((acc, e) => acc + e.porcentaje, 0);
+  if (Math.abs(suma - 100) > 0.01) {
+    toast(`Los porcentajes deben sumar 100%. Ahora suman ${suma.toFixed(2)}%.`, "error");
+    return;
+  }
+
+  try {
+    if (id) {
+      await PUT(`/asignaturas/${id}`, { nombre, evaluaciones });
+      toast("Asignatura actualizada.", "success");
+    } else {
+      await POST("/asignaturas", { nombre, evaluaciones });
+      toast("Asignatura creada.", "success");
+    }
+    setFormCollapsed(document.getElementById("asig-form-panel"), true);
+    cargarAsignaturas();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+});
+
+async function editarAsignatura(id) {
+  const a = asignaturas.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById("asig-id").value = a.id;
+  document.getElementById("asig-nombre").value = a.nombre;
+  document.getElementById("eval-list").innerHTML = "";
+  evalCount = 0;
+  a.evaluaciones.forEach(e => addEvalRow(e.nombre, e.porcentaje));
+  if (!a.evaluaciones.length) addEvalRow();
+  actualizarSuma();
+  document.getElementById("asig-form-title").textContent = "Editar asignatura";
+  setFormCollapsed(document.getElementById("asig-form-panel"), false);
+  document.getElementById("asig-form-panel").scrollIntoView({ behavior: "smooth" });
+}
+
+async function eliminarAsignatura(id) {
+  const a = asignaturas.find(x => x.id === id);
+  if (!confirm(`¿Eliminar la asignatura "${a?.nombre}"? Se eliminarán también sus evaluaciones y notas.`)) return;
+  try {
+    await DELETE(`/asignaturas/${id}`);
+    toast("Asignatura eliminada.", "success");
+    cargarAsignaturas();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+/* ============================================================
+   ================================================================
+   SECCIÓN ALUMNOS
+   ================================================================
+   ============================================================ */
+
+let alumnos = [];
+let currentAlumnoId = null;
+
+async function cargarAlumnos() {
+  document.getElementById("alumno-list-container").innerHTML =
+    `<div class="empty-state"><div class="spinner"></div></div>`;
+  try {
+    alumnos = await GET("/alumnos");
+    renderAlumnos();
+  } catch (e) {
+    document.getElementById("alumno-list-container").innerHTML =
+      `<div class="empty-state"><div class="icon">⚠️</div><p>${e.message}</p></div>`;
+  }
+}
+
+async function renderAlumnos() {
+  const container = document.getElementById("alumno-list-container");
+  if (!alumnos.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="icon">👤</div>
+      <p>No hay alumnos todavía. Crea el primero.</p></div>`;
+    return;
+  }
+  // Cargar asignaturas para mostrar matrículas
+  let asigMap = {};
+  try {
+    const asigs = await GET("/asignaturas");
+    asigs.forEach(a => asigMap[a.id] = a.nombre);
+  } catch {}
+
+  const cards = await Promise.all(alumnos.map(async al => {
+    let asigIds = [];
+    try { asigIds = await GET(`/matriculas/alumno/${al.id}`); } catch {}
+    const tags = asigIds.map(id =>
+      `<span class="matric-tag">${asigMap[id] || "ID " + id}</span>`
+    ).join("");
+    return `<div class="item-card" data-id="${al.id}">
+      <div class="card-header">
+        <h3 style="font-family:var(--font-display)">${al.nombre} ${al.apellidos}</h3>
+        <div style="display:flex;gap:.3rem">
+          <button class="btn btn-ghost btn-sm" onclick="abrirModalMatricula(${al.id})" title="Matrículas">📋</button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="editarAlumno(${al.id})" title="Editar">✎</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="eliminarAlumno(${al.id})" title="Eliminar">🗑</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.4rem">
+          Matriculado en ${asigIds.length} asignatura${asigIds.length !== 1 ? "s" : ""}
+        </div>
+        <div class="eval-tags">${tags || '<span style="color:var(--text-muted);font-size:.8rem">Sin matrículas</span>'}</div>
+      </div>
+    </div>`;
+  }));
+  container.innerHTML = `<div class="items-grid">${cards.join("")}</div>`;
+}
+
+document.getElementById("btn-show-alumno-form").addEventListener("click", () => {
+  document.getElementById("alumno-id").value = "";
+  document.getElementById("alumno-nombre").value = "";
+  document.getElementById("alumno-apellidos").value = "";
+  document.getElementById("alumno-form-title").textContent = "Nuevo alumno";
+  setFormCollapsed(document.getElementById("alumno-form-panel"), false);
+  document.getElementById("alumno-nombre").focus();
+});
+
+document.getElementById("btn-cancel-alumno").addEventListener("click", () => {
+  setFormCollapsed(document.getElementById("alumno-form-panel"), true);
+});
+
+document.getElementById("form-alumno").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id       = document.getElementById("alumno-id").value;
+  const nombre   = document.getElementById("alumno-nombre").value.trim();
+  const apellidos = document.getElementById("alumno-apellidos").value.trim();
+  if (!nombre || !apellidos) { toast("Nombre y apellidos son obligatorios.", "error"); return; }
+  try {
+    if (id) {
+      await PUT(`/alumnos/${id}`, { nombre, apellidos });
+      toast("Alumno actualizado.", "success");
+    } else {
+      await POST("/alumnos", { nombre, apellidos });
+      toast("Alumno creado.", "success");
+    }
+    setFormCollapsed(document.getElementById("alumno-form-panel"), true);
+    cargarAlumnos();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+});
+
+function editarAlumno(id) {
+  const a = alumnos.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById("alumno-id").value = a.id;
+  document.getElementById("alumno-nombre").value = a.nombre;
+  document.getElementById("alumno-apellidos").value = a.apellidos;
+  document.getElementById("alumno-form-title").textContent = "Editar alumno";
+  setFormCollapsed(document.getElementById("alumno-form-panel"), false);
+  document.getElementById("alumno-form-panel").scrollIntoView({ behavior: "smooth" });
+}
+
+async function eliminarAlumno(id) {
+  const a = alumnos.find(x => x.id === id);
+  if (!confirm(`¿Eliminar al alumno "${a?.nombre} ${a?.apellidos}"?`)) return;
+  try {
+    await DELETE(`/alumnos/${id}`);
+    toast("Alumno eliminado.", "success");
+    cargarAlumnos();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+/* --- Modal matrículas --- */
+async function abrirModalMatricula(alumnoId) {
+  currentAlumnoId = alumnoId;
+  const al = alumnos.find(x => x.id === alumnoId);
+  document.getElementById("mat-alumno-nombre").textContent = `${al.nombre} ${al.apellidos}`;
+
+  // Cargar todas las asignaturas al select
+  try {
+    const asigs = await GET("/asignaturas");
+    const sel = document.getElementById("mat-asig-select");
+    sel.innerHTML = asigs.map(a =>
+      `<option value="${a.id}">${a.nombre}</option>`
+    ).join("");
+    if (!asigs.length) sel.innerHTML = '<option value="">No hay asignaturas</option>';
+  } catch {}
+
+  await refrescarMatriculasModal();
+  document.getElementById("modal-matricula").classList.add("open");
+}
+
+async function refrescarMatriculasModal() {
+  const asigIds = await GET(`/matriculas/alumno/${currentAlumnoId}`);
+  let asigMap = {};
+  try {
+    const asigs = await GET("/asignaturas");
+    asigs.forEach(a => asigMap[a.id] = a.nombre);
+  } catch {}
+  const lista = document.getElementById("mat-current-list");
+  if (!asigIds.length) {
+    lista.innerHTML = `<p style="color:var(--text-muted);font-size:.875rem;margin:0">Sin matrículas.</p>`;
+    return;
+  }
+  lista.innerHTML = asigIds.map(id => `
+    <div style="display:flex;align-items:center;justify-content:space-between;
+                padding:.4rem .6rem;background:var(--surface-2);border:1px solid var(--border);
+                border-radius:6px;margin-bottom:.35rem">
+      <span style="font-size:.875rem">${asigMap[id] || "ID " + id}</span>
+      <button class="btn btn-danger btn-sm" onclick="desmatricular(${id})">Desmatricular</button>
+    </div>
+  `).join("");
+}
+
+document.getElementById("btn-matricular").addEventListener("click", async () => {
+  const asigId = parseInt(document.getElementById("mat-asig-select").value);
+  if (!asigId) { toast("Selecciona una asignatura.", "error"); return; }
+  try {
+    await POST("/matriculas", { alumno_id: currentAlumnoId, asignatura_id: asigId });
+    toast("Matrícula realizada.", "success");
+    await refrescarMatriculasModal();
+    cargarAlumnos();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+});
+
+async function desmatricular(asigId) {
+  if (!confirm("¿Desmatricular de esta asignatura?")) return;
+  try {
+    await DELETE(`/matriculas/alumno/${currentAlumnoId}/asignatura/${asigId}`);
+    toast("Desmatriculado.", "success");
+    await refrescarMatriculasModal();
+    cargarAlumnos();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+function cerrarModalMatricula() {
+  document.getElementById("modal-matricula").classList.remove("open");
+}
+document.getElementById("btn-close-matricula").addEventListener("click", cerrarModalMatricula);
+document.getElementById("btn-close-matricula-2").addEventListener("click", cerrarModalMatricula);
+
+/* ============================================================
+   ================================================================
+   SECCIÓN NOTAS
+   ================================================================
+   ============================================================ */
+
+async function cargarSelectAsignaturas() {
+  const sel = document.getElementById("notas-asig-select");
+  try {
+    const asigs = await GET("/asignaturas");
+    sel.innerHTML = '<option value="">— Elige una asignatura —</option>' +
+      asigs.map(a => `<option value="${a.id}">${a.nombre}</option>`).join("");
+  } catch (e) {
+    toast("Error cargando asignaturas: " + e.message, "error");
+  }
+}
+
+document.getElementById("notas-asig-select").addEventListener("change", async function () {
+  const asigId = this.value;
+  if (!asigId) {
+    document.getElementById("notas-container").innerHTML = `
+      <div class="empty-state"><div class="icon">📝</div>
+      <p>Selecciona una asignatura para ver las notas.</p></div>`;
+    return;
+  }
+  await cargarNotasAsignatura(parseInt(asigId));
+});
+
+async function cargarNotasAsignatura(asigId) {
+  document.getElementById("notas-container").innerHTML =
+    `<div class="empty-state"><div class="spinner"></div></div>`;
+  try {
+    const data = await GET(`/asignaturas/${asigId}/reporte-notas`);
+    renderTablaNotas(data);
+  } catch (e) {
+    document.getElementById("notas-container").innerHTML =
+      `<div class="empty-state"><div class="icon">⚠️</div><p>${e.message}</p></div>`;
+  }
+}
+
+function calcularNotaFinal(notas) {
+  // Necesitamos los porcentajes: los tenemos en el array de evaluaciones de la asignatura
+  // La API de reporte-notas devuelve AlumnoConNotas que no incluye porcentaje directamente
+  // Usamos el objeto notasData global almacenado al renderizar
+  if (!window._notasData) return null;
+  const evals = window._notasData.evaluaciones;
+  if (!evals) return null;
+  let total = 0, totalPct = 0;
+  for (const nota of notas) {
+    const ev = evals.find(e => e.id === nota.evaluacion_id);
+    if (ev && nota.calificacion !== null && nota.calificacion !== undefined) {
+      total += nota.calificacion * (ev.porcentaje / 100);
+      totalPct += ev.porcentaje;
+    }
+  }
+  if (totalPct === 0) return null;
+  return (total / totalPct) * 100;
+}
+
+function renderTablaNotas(data) {
+  if (!data.alumnos.length) {
+    document.getElementById("notas-container").innerHTML = `
+      <div class="empty-state"><div class="icon">👥</div>
+      <p>No hay alumnos matriculados en esta asignatura.</p></div>`;
+    return;
+  }
+  // Extraemos evaluaciones de la primera entrada (todas tienen las mismas)
+  const evals = data.alumnos[0].notas.map(n => ({
+    id: n.evaluacion_id,
+    nombre: n.evaluacion_nombre
+  }));
+
+  // Guardamos porcentajes — los necesitamos para calcular nota final
+  // Los pedimos de /asignaturas/:id
+  GET(`/asignaturas/${data.asignatura_id}`).then(asig => {
+    window._notasData = { evaluaciones: asig.evaluaciones };
+    // Re-render nota final column
+    document.querySelectorAll(".nota-final-cell").forEach(cell => {
+      const alumnoId = parseInt(cell.dataset.alumnoId);
+      const alumno = data.alumnos.find(a => a.alumno_id === alumnoId);
+      if (!alumno) return;
+      const nf = calcularNotaFinal(alumno.notas);
+      cell.innerHTML = formatNotaFinal(nf);
+    });
+  }).catch(() => {});
+
+  const headEvals = evals.map(e => `<th>${e.nombre}</th>`).join("");
+  const rows = data.alumnos.map(al => {
+    const notaCells = al.notas.map(n => {
+      const val = n.calificacion !== null && n.calificacion !== undefined ? n.calificacion : "";
+      return `<td>
+        <input class="nota-input" type="number" min="0" max="10" step="0.01"
+          value="${val}"
+          data-alumno-id="${al.alumno_id}"
+          data-eval-id="${n.evaluacion_id}"
+          data-asig-id="${data.asignatura_id}"
+          onchange="guardarNota(this)"
+          oninput="this.classList.add('editing')"
+        />
+      </td>`;
+    }).join("");
+    return `<tr>
+      <td><strong>${al.nombre_completo}</strong></td>
+      ${notaCells}
+      <td class="nota-final-cell" data-alumno-id="${al.alumno_id}">—</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="guardarFilaNotas(${al.alumno_id}, ${data.asignatura_id})">
+          💾 Guardar
+        </button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("notas-container").innerHTML = `
+    <div class="notas-table-wrap">
+      <table class="notas-table">
+        <thead><tr>
+          <th>Alumno</th>
+          ${headEvals}
+          <th>Nota final</th>
+          <th></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  // Almacenar datos para cálculo
+  window._notasTableData = data;
+}
+
+function formatNotaFinal(nf) {
+  if (nf === null || nf === undefined) return `<span class="nota-final sin-nota">—</span>`;
+  const cls = nf >= 5 ? "aprobado" : "suspenso";
+  return `<span class="nota-final ${cls}">${nf.toFixed(2)}</span>`;
+}
+
+async function guardarNota(input) {
+  const alumnoId = parseInt(input.dataset.alumnoId);
+  const evalId   = parseInt(input.dataset.evalId);
+  const asigId   = parseInt(input.dataset.asigId);
+  const cal      = parseFloat(input.value);
+
+  if (isNaN(cal) || cal < 0 || cal > 10) {
+    toast("La nota debe estar entre 0 y 10.", "error");
+    return;
+  }
+
+  try {
+    // Buscar si ya existe una nota con este alumno+evaluacion
+    const alumnoNotas = await GET(`/notas/alumno/${alumnoId}`);
+    const notaExistente = alumnoNotas.find(n => n.evaluacion_id === evalId);
+
+    if (notaExistente) {
+      await PUT(`/notas/${notaExistente.id}`, { calificacion: cal });
+    } else {
+      await POST("/notas", { alumno_id: alumnoId, evaluacion_id: evalId, calificacion: cal });
+    }
+    input.classList.remove("editing");
+    // Actualizar nota final de esta fila
+    actualizarNotaFinalFila(alumnoId, asigId);
+  } catch (err) {
+    toast("Error al guardar la nota: " + err.message, "error");
+  }
+}
+
+async function guardarFilaNotas(alumnoId, asigId) {
+  const inputs = document.querySelectorAll(`.nota-input[data-alumno-id="${alumnoId}"]`);
+  let errores = 0;
+  for (const input of inputs) {
+    if (input.classList.contains("editing") || input.value !== "") {
+      const cal = parseFloat(input.value);
+      if (!isNaN(cal)) {
+        try { await guardarNota(input); } catch { errores++; }
+      }
+    }
+  }
+  if (errores === 0) toast("Notas guardadas correctamente.", "success");
+  else toast(`Se produjeron ${errores} error(es) al guardar.`, "error");
+}
+
+async function actualizarNotaFinalFila(alumnoId, asigId) {
+  const data = window._notasTableData;
+  if (!data) return;
+  const cell = document.querySelector(`.nota-final-cell[data-alumno-id="${alumnoId}"]`);
+  if (!cell) return;
+  // Recoger notas actuales del DOM
+  const inputs = document.querySelectorAll(`.nota-input[data-alumno-id="${alumnoId}"]`);
+  const notas = Array.from(inputs).map(inp => ({
+    evaluacion_id: parseInt(inp.dataset.evalId),
+    calificacion: inp.value !== "" ? parseFloat(inp.value) : null
+  }));
+  const nf = calcularNotaFinal(notas);
+  cell.innerHTML = formatNotaFinal(nf);
+}
+
+/* ============================================================
+   Cerrar modales al click exterior
+   ============================================================ */
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) overlay.classList.remove("open");
+  });
+});
+
+/* ============================================================
+   Carga inicial
+   ============================================================ */
+cargarAsignaturas();
+</script>
+</body>
+</html>
