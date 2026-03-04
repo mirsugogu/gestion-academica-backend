@@ -1,0 +1,41 @@
+PROBLEMAS ENCONTRADOS DURANTE EL DESARROLLO
+=============================================
+
+1. SQLITE — check_same_thread
+   SQLite por defecto solo permite el uso de la conexión desde el hilo que la creó.
+   FastAPI/Starlette puede ejecutar handlers en hilos distintos (ThreadPoolExecutor).
+   Solución: pasar check_same_thread=False al crear la conexión.
+
+2. SQLITE — foreign_keys desactivadas por defecto
+   A diferencia de MySQL, SQLite no aplica las restricciones FK por defecto.
+   Sin "PRAGMA foreign_keys = ON" los DELETE no se propagan en cascada y se insertan
+   registros huérfanos.
+   Solución: ejecutar el PRAGMA justo después de abrir la conexión.
+
+3. SQLITE — row_factory para acceso por nombre de columna
+   El cursor de SQLite devuelve tuplas por defecto, no diccionarios.
+   Los repositorios MySQL usan cursor(dictionary=True) y acceden a row['campo'].
+   Para reutilizar el mismo patrón en SQLite hay que asignar
+   connection.row_factory = sqlite3.Row antes de usar la conexión.
+
+4. MONGODB — IDs numéricos vs ObjectId
+   Las interfaces definen get(id: int), create() -> Out(id: int), etc.
+   MongoDB usa ObjectId por defecto. Para no romper el contrato ni cambiar los schemas
+   Pydantic, se implementó un contador autoincremental con la colección "counters"
+   usando find_one_and_update + upsert, un patrón estándar en MongoDB.
+
+5. MONGODB — Cascada en borrado
+   MongoDB no tiene FK ni ON DELETE CASCADE. Al eliminar una asignatura hay que
+   borrar manualmente sus evaluaciones y matrículas asociadas desde el repositorio.
+   Esto se hace explícitamente en asignaturas_repository.delete().
+
+6. FRONTEND — CORS
+   El frontend abre el fichero HTML directamente desde el sistema de archivos (file://).
+   FastAPI ya tiene el middleware CORS configurado con allow_origins=["*"],
+   lo que permite las peticiones sin problema.
+
+7. NOTAS — Cálculo de nota final en el frontend
+   El endpoint /reporte-notas devuelve las calificaciones pero no los porcentajes
+   de cada evaluación (solo el nombre). Para calcular la nota final ponderada,
+   el frontend hace una petición adicional a /asignaturas/{id} para obtener los
+   porcentajes y calcularlos en el cliente.
